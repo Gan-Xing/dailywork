@@ -443,7 +443,20 @@ export async function DELETE(_: NextRequest, { params }: { params: Promise<{ id:
   }
 
   try {
-    await prisma.user.delete({ where: { id: userId } })
+    const deleted = await prisma.$transaction(async (tx) => {
+      // Block new log references during the check even before the RESTRICT migration.
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`
+      const log = await tx.leaderDailyLog.findFirst({ where: { supervisorId: userId }, select: { id: true } })
+      if (log) return false
+      await tx.user.delete({ where: { id: userId } })
+      return true
+    })
+    if (!deleted) {
+      return NextResponse.json(
+        { code: 'MEMBER_HAS_LEADER_LOGS', error: '该成员有负责人原始日志，不能删除。如已离职，请将状态改为离职。' },
+        { status: 409 },
+      )
+    }
     return NextResponse.json({ ok: true })
   } catch (error) {
     return NextResponse.json(

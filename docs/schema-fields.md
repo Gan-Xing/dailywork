@@ -282,6 +282,7 @@
 - **约束**
      1. `logDate + supervisorId` 组合唯一，确保每位负责人每天仅一条日志。
      2. 权限复用 `report:view` / `report:edit`，但保存时需后端校验本人或 Admin。
+     3. `supervisorId` 使用 `ON DELETE RESTRICT`。有原始日志的负责人不能删除（成员接口返回 409），离职时保留账号和日志，更新就业状态。创建人和更新人外键仍为 `SET NULL`。
 
 ## 道路进度元数据（RoadSection）
 

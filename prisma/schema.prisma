@@ -264,7 +264,7 @@ model LeaderDailyLog {
   updatedById    Int?
   createdBy      User?    @relation("LeaderDailyLogCreator", fields: [createdById], references: [id], onDelete: SetNull)
   updatedBy      User?    @relation("LeaderDailyLogUpdater", fields: [updatedById], references: [id], onDelete: SetNull)
-  supervisor     User     @relation("LeaderDailyLogSupervisor", fields: [supervisorId], references: [id])
+  supervisor     User     @relation("LeaderDailyLogSupervisor", fields: [supervisorId], references: [id], onDelete: Restrict)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
