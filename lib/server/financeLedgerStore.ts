@@ -323,8 +323,8 @@ type SlaMap = {
   byProject: Map<number, Map<string, number>>
 }
 
-const listSlaMap = async (projectIds: number[]): Promise<SlaMap> => {
-  const rows = await prisma.financeLedgerSla.findMany({
+const listSlaMap = async (projectIds: number[], db: Prisma.TransactionClient = prisma): Promise<SlaMap> => {
+  const rows = await db.financeLedgerSla.findMany({
     where: {
       active: true,
       OR: [{ projectId: null }, projectIds.length ? { projectId: { in: projectIds } } : undefined].filter(
@@ -647,10 +647,14 @@ const buildCaseWhere = (filters: FinanceLedgerCaseFilterOptions): Prisma.Finance
   }
 }
 
-const attachCurrentSignedBills = async (cases: FinanceLedgerCaseDTO[], sourceRows: Array<Pick<FinanceLedgerCaseRow, 'id' | 'accountAmount'>>) => {
+const attachCurrentSignedBills = async (
+  cases: FinanceLedgerCaseDTO[],
+  sourceRows: Array<Pick<FinanceLedgerCaseRow, 'id' | 'accountAmount'>>,
+  db: Prisma.TransactionClient = prisma,
+) => {
   const identities = cases.filter((row) => row.periodIndex > 0).map((row) => ({ projectId: row.projectId, periodIndex: row.periodIndex }))
   if (!identities.length) return cases
-  const revisions = await prisma.boqBillRevision.findMany({
+  const revisions = await db.boqBillRevision.findMany({
     where: { status: 'SIGNED', isCurrent: true, OR: identities },
     select: { id: true, projectId: true, periodIndex: true, revision: true, netTtc: true, signedPdfFileId: true },
   })
@@ -673,18 +677,21 @@ const attachCurrentSignedBills = async (cases: FinanceLedgerCaseDTO[], sourceRow
   })
 }
 
-const listDerivedCases = async (filters: FinanceLedgerCaseFilterOptions): Promise<FinanceLedgerCaseDTO[]> => {
+const listDerivedCases = async (
+  filters: FinanceLedgerCaseFilterOptions,
+  db: Prisma.TransactionClient = prisma,
+): Promise<FinanceLedgerCaseDTO[]> => {
   assertFinanceLedgerModels()
   const where = buildCaseWhere(filters)
-  const rows = await prisma.financeLedgerCase.findMany({
+  const rows = await db.financeLedgerCase.findMany({
     where,
     include: ledgerCaseInclude,
   })
 
   const projectIds = Array.from(new Set(rows.map((item) => item.projectId)))
-  const slaMap = await listSlaMap(projectIds)
+  const slaMap = await listSlaMap(projectIds, db)
   const now = new Date()
-  let mapped = await attachCurrentSignedBills(rows.map((row) => mapCase(row, slaMap, now)), rows)
+  let mapped = await attachCurrentSignedBills(rows.map((row) => mapCase(row, slaMap, now)), rows, db)
 
   if (filters.search?.trim()) {
     const tokens = filters.search
@@ -743,8 +750,8 @@ const ensureLedgerProject = async (projectId: number) => {
   return project
 }
 
-const getCaseByIdRaw = async (id: number, includeDeleted = false) => {
-  const row = await prisma.financeLedgerCase.findFirst({
+const getCaseByIdRaw = async (id: number, includeDeleted = false, db: Prisma.TransactionClient = prisma) => {
+  const row = await db.financeLedgerCase.findFirst({
     where: { id, ...(includeDeleted ? {} : { isDeleted: false }) },
     include: ledgerCaseInclude,
   })
@@ -805,11 +812,14 @@ export const listFinanceLedgerCases = async (
   }
 }
 
-export const getFinanceLedgerCase = async (id: number): Promise<FinanceLedgerCaseDTO> => {
+export const getFinanceLedgerCase = async (
+  id: number,
+  db: Prisma.TransactionClient = prisma,
+): Promise<FinanceLedgerCaseDTO> => {
   assertFinanceLedgerModels()
-  const row = await getCaseByIdRaw(id)
-  const slaMap = await listSlaMap([row.projectId])
-  return (await attachCurrentSignedBills([mapCase(row, slaMap, new Date())], [row]))[0]
+  const row = await getCaseByIdRaw(id, false, db)
+  const slaMap = await listSlaMap([row.projectId], db)
+  return (await attachCurrentSignedBills([mapCase(row, slaMap, new Date())], [row], db))[0]
 }
 
 export const createFinanceLedgerCase = async (
@@ -1116,8 +1126,9 @@ export const updateFinanceLedgerEvent = async (
 
 export const getFinanceLedgerInsights = async (
   filters: FinanceLedgerCaseFilterOptions,
+  db: Prisma.TransactionClient = prisma,
 ): Promise<FinanceLedgerInsights> => {
-  const items = await listDerivedCases({ ...filters, page: undefined, pageSize: undefined })
+  const items = await listDerivedCases({ ...filters, page: undefined, pageSize: undefined }, db)
   const stagePairs = FINANCE_LEDGER_STAGES.slice(0, -1).map((stage, index) => ({
     fromStage: stage,
     toStage: FINANCE_LEDGER_STAGES[index + 1],
@@ -1268,7 +1279,7 @@ export const getFinanceLedgerInsights = async (
     }
   >()
   const insightProjectIds = Array.from(new Set(items.map((item) => item.projectId)))
-  const insightSlaMap = await listSlaMap(insightProjectIds)
+  const insightSlaMap = await listSlaMap(insightProjectIds, db)
 
   items.forEach((item) => {
     stagePairs.forEach((pair) => {

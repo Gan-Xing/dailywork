@@ -272,6 +272,7 @@ export const memberCopy: Record<
       needMemberCreate: string
       needMemberUpdate: string
       needMemberDelete: string
+      memberHasLeaderLogs: string
       needPermissionUpdate: string
       permissionUpdateFailed: string
       nameRequired: string
@@ -952,6 +953,7 @@ export const memberCopy: Record<
       needMemberCreate: '缺少成员新增权限',
       needMemberUpdate: '缺少成员更新权限',
       needMemberDelete: '缺少成员删除权限',
+      memberHasLeaderLogs: '该成员有负责人原始日志，不能删除。如已离职，请将状态改为离职。',
       needPermissionUpdate: '缺少权限更新权限',
       permissionUpdateFailed: '更新权限状态失败',
       nameRequired: '姓名必填',
@@ -1645,6 +1647,7 @@ export const memberCopy: Record<
       needMemberCreate: 'Droit insuffisant : member:create',
       needMemberUpdate: 'Droit insuffisant : member:update',
       needMemberDelete: 'Droit insuffisant : member:delete',
+      memberHasLeaderLogs: 'Ce membre a des journaux de chantier et ne peut pas être supprimé. En cas de départ, sélectionnez le statut « Résilié ».',
       needPermissionUpdate: 'Droit insuffisant : permission:update',
       permissionUpdateFailed: 'Échec de la mise à jour du statut',
       nameRequired: 'Nom requis',

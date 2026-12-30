@@ -1,5 +1,6 @@
 'use server'
 
+import { hasPermission } from '@/lib/server/authSession'
 import { getTemplate } from '@/lib/server/templateStore'
 import { loadBordereauTemplateFromFile } from '@/lib/documents/templateLoader'
 
@@ -33,6 +34,9 @@ function cleanTemplateHtmlContent(html: string): string {
 }
 
 export async function getTemplateHtml(id: string) {
+  if (!(await hasPermission('template:view')) && !(await hasPermission('template:update'))) {
+    throw new Error('缺少模板查看权限')
+  }
   let html = ''
   if (id === 'file-bordereau') {
     const tpl = await loadBordereauTemplateFromFile()

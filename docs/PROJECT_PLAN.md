@@ -107,6 +107,11 @@
 - [ ] 编写 Prisma/接口层的自动化测试与数据校验（含输入 schema 校验、防止脏数据）。
 
 ## 10. Prisma 迁移策略（操作约束）
+- 已有库升级：核对目标、备份和待执行 SQL，使用 `pnpm exec prisma migrate deploy`。不要重排、重命名或修改已执行的迁移。新增 `20261230103000_protect_leader_daily_logs` 仅将负责人外键由级联删除改为限制删除，不改日志数据。低流量时执行，若 3 秒内无法取得锁，事务会回滚；先核对约束和迁移状态再处理失败记录。
+- 全新离线库：早期目录排序与依赖顺序不同，不能直接从空库跑全量 deploy。先 `pnpm exec prisma generate`，显式设置 `DAILYWORK_BOOTSTRAP_URL`（非连接池直连、空的 public schema），再运行一次 `pnpm run db:bootstrap`。命令分批部署原始迁移，最后使用完整目录部署并检查状态。该命令不接入启动、构建或常规升级。
+- 首批历史迁移包含预置账号，初始化期间必须隔离数据库。首批完成后，脚本用 `DAILYWORK_BOOTSTRAP_PASSWORD` 覆盖原密码；不传则随机生成且不输出，适用于自动化测试。初始化失败时不要开放该库，也不要对已有库强制重试。新库未包含线上业务数据，不能代替备份恢复。
+- 验证：为专用的本机空库 `dailywork_bootstrap_test` 设置 `DAILYWORK_BOOTSTRAP_TEST_URL`，运行 `node --import tsx --test tests/bootstrapEmptyDatabase.test.ts`。测试会写入该空库，核对迁移校验值、不可变触发器、负责人日志保护和重复初始化拒绝。其他数据库测试使用另一独立库 `dailywork_ai_test`。
+- 旧库可能保留 `20251201010000_add_positions` 和 `20260402100000_add_team_daily_logs` 的迁移记录；后续迁移已移除 Position，现行日志使用 LeaderDailyLog。不要为消除差异修改 `_prisma_migrations` 或删除 TeamDailyLog。清理前另行确认外部依赖、数据及恢复方案。
 - **禁止**在本地/任何环境直接执行 `npx prisma migrate dev`，因为项目依赖的 Supabase 数据库已集中托管，命令会尝试连接 CI/产线的 pooling 端点导致失败或数据不一致。  
 - 要应用 schema 变更，请在受控脚本中编写 SQL migration 并由运维在目标数据库上执行，或以 `prisma migrate deploy` + 预先生成的 migration 文件形式在 CI/production 中同步。  
 - 本地可以使用 `prisma db pull` 观察结构，但请不要以 `migrate dev` 形式写入远端；所有由我们提交的 schema 变动必须经过复核并在文档中记录（见本文件 Section 8/9 的规则）。

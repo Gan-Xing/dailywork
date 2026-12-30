@@ -50,7 +50,7 @@ const encodeImage = async (
     height?: number
   },
 ) => {
-  let pipeline = sharp(input, { failOnError: false }).rotate()
+  let pipeline = sharp(input, { failOn: 'none' }).rotate()
   if (width && height) {
     pipeline = pipeline.resize({
       width,
@@ -71,7 +71,7 @@ const compressImageToTarget = async (
   originalName: string,
   maxBytes: number,
 ) => {
-  const metadata = await sharp(input, { failOnError: false }).metadata()
+  const metadata = await sharp(input, { failOn: 'none' }).metadata()
   const hasAlpha = Boolean(metadata.hasAlpha)
   const normalizedMime = normalizeMimeType(mimeType)
   const outputFormat: 'jpeg' | 'webp' =
@@ -173,7 +173,7 @@ export const processImageAsset = async ({
 
   let preview: ImageProcessResult['preview']
   try {
-    const previewBuffer = await sharp(finalBuffer, { failOnError: false })
+    const previewBuffer = await sharp(finalBuffer, { failOn: 'none' })
       .rotate()
       .resize({
         width: PREVIEW_MAX_EDGE,

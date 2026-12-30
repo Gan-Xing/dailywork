@@ -1040,6 +1040,7 @@ export function MembersPageClient() {
       const res = await fetch(`/api/members/${member.id}`, { method: 'DELETE' })
       if (!res.ok) {
         const data = await res.json().catch(() => ({}))
+        if (data.code === 'MEMBER_HAS_LEADER_LOGS') throw new Error(t.errors.memberHasLeaderLogs)
         throw new Error(data.error ?? t.feedback.submitError)
       }
       await loadData()
