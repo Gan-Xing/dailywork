@@ -4,7 +4,7 @@ A Next.js app for collecting daily construction reports with bilingual copy and 
 
 ## Prerequisites
 
-- Node.js 18.18+ (Next.js 14 requirement; align local runtime with production)
+- Node.js 24.x (see `package.json`)
 - A Supabase project with Postgres enabled (pooling + non-pooling URLs available)
 - Package manager: `pnpm` (use pnpm commands; npm is not used in this repo)
 
@@ -17,11 +17,9 @@ A Next.js app for collecting daily construction reports with bilingual copy and 
 2. Configure the database connection. Copy `.env.example` to `.env.local` and fill in:
    - `DATABASE_URL` → Supabase `POSTGRES_PRISMA_URL` (pgBouncer 6543 endpoint, used by the running app)
    - `DIRECT_DATABASE_URL` → Supabase `POSTGRES_URL_NON_POOLING` (5432 endpoint, used by Prisma for migrations)
-3. Apply Prisma migrations to Supabase
-   ```bash
-   npx prisma migrate deploy
-   ```
-   > `prisma/schema.prisma` is already wired with `directUrl`, so `migrate deploy` will automatically open the non-pooling connection. For new schema changes, run `npx prisma migrate dev --name <change>` locally, check in the migration, then redeploy with the command above.
+3. Choose the database path in [Prisma migration strategy](docs/PROJECT_PLAN.md#10-prisma-迁移策略操作约束).
+   - For an existing installation, review pending SQL, set both connection variables in the CLI environment and use `pnpm exec prisma migrate deploy`.
+   - For an **empty, offline** PostgreSQL database, generate the client with `pnpm exec prisma generate`, set `DAILYWORK_BOOTSTRAP_URL` to its direct URL, then run `pnpm run db:bootstrap` once. Provide a new `DAILYWORK_BOOTSTRAP_PASSWORD` through a secret manager if admin login is needed. Never expose the database during setup.
 
 ## Development
 
