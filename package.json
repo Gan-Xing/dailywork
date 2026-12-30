@@ -24,13 +24,13 @@
     "d3-scale": "^4.0.2",
     "exceljs": "^4.4.0",
     "file-saver": "^2.0.5",
-    "next": "16.2.7",
+    "next": "16.5.3",
     "pdf-lib": "^1.17.1",
-    "puppeteer": "^25.1.0",
+    "puppeteer": "^25.19.0",
     "react": "19.2.7",
     "react-dom": "19.2.7",
     "server-only": "^0.0.1",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
@@ -43,7 +43,7 @@
     "dotenv": "^17.4.2",
     "eslint": "^9.39.4",
     "eslint-config-next": "16.2.7",
-    "postcss": "^8.5.15",
+    "postcss": "^8.5.35",
     "prisma": "^6.19.3",
     "tailwindcss": "^3",
     "tsx": "^4.22.4",
@@ -51,12 +51,15 @@
   },
   "pnpm": {
     "overrides": {
-      "brace-expansion@1.1.12": "1.1.15",
-      "brace-expansion@2.0.2": "2.1.1",
+      "brace-expansion@1": "1.1.22",
+      "brace-expansion@2": "2.1.8",
+      "@prisma/config@6>deepmerge-ts": "8.0.3",
+      "@prisma/config@6>effect": "3.22.6",
+      "exceljs@4>unzipper": "0.12.5",
       "defu@6.1.4": "6.1.7",
       "minimatch@3.1.2": "3.1.5",
       "minimatch@5.1.6": "5.1.9",
-      "postcss@8.4.31": "8.5.15",
+      "minimatch@10": "11.0.31",
       "tmp@0.2.5": "0.2.7",
       "uuid@8.3.2": "11.1.1"
     }
