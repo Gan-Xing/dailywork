@@ -529,7 +529,7 @@ test('real Chromium renders the existing template and embeds active signatures i
   skip: !existsSync(chromePath),
   timeout: 60_000,
 }, async () => {
-  const sharp = require('sharp') as typeof import('sharp')
+  const { default: sharp } = await import('sharp')
   const image = await sharp({ create: {
     width: 180, height: 52, channels: 4, background: { r: 15, g: 30, b: 140, alpha: 1 },
   } }).png().toBuffer()
